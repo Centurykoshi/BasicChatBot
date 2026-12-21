@@ -1,5 +1,7 @@
 # Century’s GPT
 
+**[Try the keyless chat demo](https://basicchatbot-demo.vercel.app/)**
+
 A small chat playground with built-in examples. **Local demo** is the default: it uses labeled, prepared replies, not a live AI model. Demo messages stay in the page and reset when you reload.
 
 ![Local chatbot running with numbered callouts: 1 marks the demo mode badge, 2 marks the example buttons, and 3 marks the message composer.](docs/images/demo.webp)
