@@ -1,118 +1,80 @@
+"use strict";
+const form = document.querySelector("#composer");
+const input = document.querySelector("#custom-input");
+const chat = document.querySelector("#chatbox");
+const status = document.querySelector("#status");
+const send = form.querySelector("button");
+const badge = document.querySelector("#badge");
+const live = document.querySelector("#live");
+const control = document.querySelector("#live-control");
+let busy = false;
 
+function demonstrate(prompt) {
+    const value = prompt.toLowerCase();
+    if (value.includes("flexbox")) return "Flexbox lays items out in one direction. Start with display: flex on the parent. Use gap between items, justify-content along the main axis, and align-items across it.";
+    if (/javascript|example|code/.test(value)) return "Here is a prepared JavaScript example that doubles three values:\n\nconst doubled = [1, 2, 3].map(n => n * 2);\nconsole.log(doubled); // [2, 4, 6]";
+    if (/what can|help/.test(value)) return "Try ‘Explain CSS flexbox’ or ‘Show a JavaScript example’. This demo doesn’t generate answers; it lets you try the composer and read a prepared reply.";
+    return "The local demo doesn’t answer general questions. Try a sample above, or ask someone running the server to enable live chat.";
+}
 
-const API_KEY = ""
-const chatbox = document.getElementById("chatbox");
-const loadanimation = document.querySelector(".loading");
+function append(text, author, style) {
+    const bubble = document.createElement("div");
+    bubble.className = "message " + style;
+    const heading = document.createElement("strong");
+    heading.textContent = author;
+    const content = document.createElement("div");
+    content.textContent = text;
+    bubble.append(heading, content);
+    chat.append(bubble);
+    bubble.scrollIntoView({ block: "nearest" });
+}
 
-const chat = document.querySelector('.chat');
-
-async function sendmessage() {
-    const userinput = document.getElementById("custom-input").innerText.trim();
-    if (!userinput) {
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = input.value.trim();
+    if (!message || busy) return;
+    const useLive = live.checked && !control.hidden;
+    append(message, "You", "user");
+    input.value = "";
+    status.textContent = "";
+    if (!useLive) {
+        append(demonstrate(message), "Local demo · prepared reply", "assistant");
+        input.focus({preventScroll:true});
         return;
     }
-
-
-    displaymessage(userinput, "user");
-    document.getElementById("custom-input").innerText = "";
-
-    const loadmessagediv = document.createElement("div");
-    loadmessagediv.classList.add("message", "ai", "loading-message-container");
-    loadmessagediv.appendChild(loadanimation);
-    chatbox.appendChild(loadmessagediv);
-
-    // loadmessagediv.iner
-
-    loadanimation.style.display = "flex";
-
-
+    busy = true;
+    send.disabled = true;
+    status.textContent = "Waiting for Gemini…";
     try {
-        
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                contents: [{ role: "user", parts: [{ text: userinput }] }],
-                generationConfig: { temperature: 1.2, top_p: 0.95, maxOutputTokens: 4000 }
-            })
-        });
-
-        const data = await response.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received";
-        chatbox.removeChild(loadmessagediv)
-        loadanimation.style.display = "none";
-        typingmessage(formatmessage(reply), "ai");
-    }
-    catch (error) {
-        chatbox.removeChild(loadmessagediv);
-        displaymessage("Error : " + error.message + "ai");
-    }
-
-}
-
-function displaymessage(message, sender) {
-    const messagediv = document.createElement("div");
-    messagediv.classList.add("message", sender);
-
-    messagediv.innerHTML = message;
-    chatbox.appendChild(messagediv);
-    chat.scrollTop = chat.scrollHeight; 
-}
-function typingmessage(message, sender) {
-
-    const messagediv = document.createElement("div");
-    messagediv.classList.add("message", sender);
-
-    messagediv.innerHTML = "";
-    chatbox.appendChild(messagediv);
-
-    // let isCodeBlock = false;
-    // let codeContent = "";
-    // let formattedMessage = "";
-
-
-    let i = 0;
-    let currentText ="";
-    const typinginterval = setInterval(() => {
-        currentText += message.charAt(i);
-        messagediv.innerHTML = currentText; 
-        i++;
-        if (i === message.length) {
-            clearInterval(typinginterval);
-            messagediv.innerHTML = message; 
-        }
-    }, 5);
-
-
-}
-
-function formatmessage(reply) {
-    return reply.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-         .replace(/```([\s\S]+?)```/g, '<pre><code class="highlight">$1</code></pre>')
-        .replace(/\*(.*?)\*/g, "<em>$1</em>")
-        .replace(/__(.*?)__/g, "<u>$1</u>")
-        
-        .replace(/\*[\s]*(.*?)[\s]*$/gm, '<li>$1</li>')
-        .replace(/"([^"]+)"/g, '<span class="highlight">$1</span>')
-        .replace(/^\s*\*\s*(.+)$/gm, '<li>$1</li>')
-        .replace(/\n\n/g, '<p>');
-        // .replace('\n').map(line => {
-        //     if (line.trim().startsWith('*')) {
-        //         const listItemContent = line.substring(1).trim(); // Remove the asterisk and leading/trailing spaces
-        //         return `<li>${listItemContent}</li>`;
-        //     } else {
-        //         return line;
-        //     }
-        // }).join('\n');
-        // .replace(/{{(.*?)}}/g, '<span class="special-background">$1</span>');
-}
-
-
-document.getElementById("custom-input").addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendmessage();
+        const result = await fetch("/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});
+        if (!result.ok) throw new Error("Live reply unavailable");
+        const data = await result.json();
+        append(data.reply, "Gemini · live reply", "assistant");
+        status.textContent = "";
+    } catch {
+        status.textContent = "Live reply unavailable. Try again or turn off Gemini in How this chat works.";
+        if (!input.value) input.value = message;
+    } finally {
+        busy = false;
+        send.disabled = false;
+        input.focus({preventScroll:true});
     }
 });
 
-console.log(1); 
+document.querySelectorAll("[data-example]").forEach(button => button.addEventListener("click", () => {
+    input.value = button.dataset.example;
+    input.focus();
+}));
+input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        form.requestSubmit();
+    }
+});
+live.addEventListener("change", () => { badge.textContent = live.checked ? "Gemini · live" : "Local demo"; });
+fetch("/api/status").then(r => r.ok && r.json()).then(info => {
+    if (info?.liveAvailable) {
+        control.hidden = false;
+        document.querySelector("#availability").textContent = "Live chat is available on this local server. It is off until you opt in.";
+    }
+}).catch(() => {});

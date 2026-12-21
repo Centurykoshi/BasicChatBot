@@ -1,47 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
-    <link rel="stylesheet" type="text/css" href="style1.css" />
-    <title>Chat Bot</title>
-</head>
-
-<body>
-    <!-- <div class="container"> -->
-    <div class="sidebar">
-        <div class="con1">
-            <img class="icon" src="images/pngtree-pink-bow-icon-with-white-background-vector-png-image_7005119.png" />
-            <p class="heading1">Century's GPT</p>
-        </div>
-    </div>
-
-    <div class="chat">
-        <div id="chatbox">
-            <div class="loading">
-                <div class="dots">
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                </div>
-            </div>
-
-            <div class="Input_Container">
-                <div id="custom-input" contenteditable="true" role="textbox"
-                    placeholder="How I can make you build better hehe? "></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- <div class="image_control">
-        <img src="images/leaves.png" class="sidebar_images">
-    </div> -->
-
-    <!-- </div> -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="script1.js"></script>
-</body>
-
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Century’s GPT</title><link rel="stylesheet" href="/style1.css"><script defer src="/script1.js"></script></head>
+<body><main class="workspace">
+<header><div><p class="eyebrow">CENTURY’S GPT</p><h1>Chat playground</h1></div><span class="badge" id="badge">Local demo</span></header>
+<section class="intro" aria-labelledby="getting-started"><h2 id="getting-started">Try a conversation</h2><p>Start with a built-in example. The local demo uses prepared replies, not a live AI model.</p><div class="examples"><button type="button" data-example="Explain CSS flexbox">Explain flexbox</button><button type="button" data-example="Show a JavaScript example">Show JavaScript</button><button type="button" data-example="What can I try?">What can I try?</button></div></section>
+<section class="messages" id="chatbox" aria-label="Conversation" role="log" aria-live="polite"></section>
+<form id="composer"><label for="custom-input">Message</label><div class="input-row"><textarea id="custom-input" rows="2" placeholder="Type a message…" maxlength="4000" required></textarea><button class="send" type="submit">Send</button></div><p id="status" role="status"></p></form>
+<details><summary>How this chat works</summary><p>The demo requires no account, stores no transcript, and does not send your messages anywhere. It recognizes a few built-in examples. If a local server operator enables Gemini, use the switch below to opt in to sending a message to Google. Each request sends only the current message, not the conversation history.</p><label id="live-control" hidden><input type="checkbox" id="live"> Send through configured Gemini model</label><p id="availability">The demo works without a key.</p></details>
+</main></body></html>
