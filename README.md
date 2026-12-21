@@ -32,6 +32,10 @@ This is an older local screenshot of a typed draft, not the current chat playgro
 
 </details>
 
+## Deploy the keyless demo
+
+Import the repository in Vercel using the repository root as Root Directory. The checked-in `vercel.json` selects **Other**, skips dependency installation and the build command, and publishes only `public/`. Do not add a Gemini key or model to the Vercel environment. The static site has no chat API and makes no network request when submitting a demo message. The Node server and optional provider adapter remain outside the deployed output.
+
 ## Optional live chat, for local development only
 
 Set `GEMINI_API_KEY` and `GEMINI_MODEL` in the server process environment, then start the Node server. Use a model name available to your account; see [Google’s Gemini API documentation](https://ai.google.dev/gemini-api/docs). Do not put a key in a file under `public/` or commit it to Git.

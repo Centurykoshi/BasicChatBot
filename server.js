@@ -2,6 +2,7 @@
 const http = require("node:http");
 const {createReadStream} = require("node:fs");
 const {join} = require("node:path");
+const {readFile} = require("node:fs/promises");
 
 const files = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
@@ -61,6 +62,21 @@ function makeServer({ key, model, respond = fetch } = {}) {
       } finally {
         active = false;
       }
+    }
+    if (enabled && req.method === "GET" && ["/", "/index.html"].includes(req.url)) {
+      try {
+        const html = await readFile(join(__dirname,"public","index.html"),"utf8");
+        const adapted = html.replace('<script defer src="/script1.js"></script>',
+          '<script defer src="/local-live.js"></script><script defer src="/script1.js"></script>');
+        res.writeHead(200, {"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"});
+        return res.end(adapted);
+      } catch {
+        return send(500, {error:"Could not read page."});
+      }
+    }
+    if (enabled && req.method === "GET" && req.url === "/local-live.js") {
+      res.writeHead(200, {"Content-Type":"text/javascript; charset=utf-8","Cache-Control":"no-store"});
+      return createReadStream(join(__dirname,"local-live.js")).pipe(res);
     }
     const file = req.method === "GET" && files.get(req.url);
     if (!file) return send(404, {error:"Page not found."});

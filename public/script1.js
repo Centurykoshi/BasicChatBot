@@ -33,7 +33,7 @@ form.addEventListener("submit", async event => {
     event.preventDefault();
     const message = input.value.trim();
     if (!message || busy) return;
-    const useLive = live.checked && !control.hidden;
+    const useLive = live.checked && typeof window.localLiveChat === "function";
     append(message, "You", "user");
     input.value = "";
     status.textContent = "";
@@ -46,10 +46,8 @@ form.addEventListener("submit", async event => {
     send.disabled = true;
     status.textContent = "Waiting for Gemini…";
     try {
-        const result = await fetch("/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});
-        if (!result.ok) throw new Error("Live reply unavailable");
-        const data = await result.json();
-        append(data.reply, "Gemini · live reply", "assistant");
+        const reply = await window.localLiveChat(message);
+        append(reply, "Gemini · live reply", "assistant");
         status.textContent = "";
     } catch {
         status.textContent = "Live reply unavailable. Try again or turn off Gemini in How this chat works.";
@@ -72,9 +70,7 @@ input.addEventListener("keydown", event => {
     }
 });
 live.addEventListener("change", () => { badge.textContent = live.checked ? "Gemini · live" : "Local demo"; });
-fetch("/api/status").then(r => r.ok && r.json()).then(info => {
-    if (info?.liveAvailable) {
-        control.hidden = false;
-        document.querySelector("#availability").textContent = "Live chat is available on this local server. It is off until you opt in.";
-    }
-}).catch(() => {});
+if (typeof window.localLiveChat === "function") {
+    control.hidden = false;
+    document.querySelector("#availability").textContent = "Live chat is available on this local server. It is off until you opt in.";
+}

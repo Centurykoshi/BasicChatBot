@@ -14,12 +14,17 @@ async function fixture(t, config) {
 }
 test("keyless home and availability work without provider calls", async t => {
   const f = await fixture(t, {respond:()=>assert.fail("Provider must not be called")});
-  assert.equal((await f.get("/")).status,200);
+  const home = await f.get("/");
+  assert.equal(home.status,200);
+  assert.doesNotMatch(await home.text(),/local-live\.js/);
+  assert.equal((await f.get("/local-live.js")).status,404);
   assert.deepEqual(await (await f.get("/api/status")).json(),{liveAvailable:false});
   assert.equal((await f.chat("sample only")).status,503);
 });
 test("configured route checks origin and rejects oversized input before contacting a provider", async t => {
   const f = await fixture(t,{key:"test-placeholder",model:"gemini-example",respond:()=>assert.fail("Provider must not be called")});
+  assert.match(await (await f.get("/")).text(),/local-live\.js/);
+  assert.equal((await f.get("/local-live.js")).status,200);
   assert.equal((await f.chat("sample","http://localhost:9999")).status,403);
   assert.equal((await f.chat("a".repeat(4001))).status,400);
 });
